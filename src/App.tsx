@@ -76,10 +76,10 @@ function range(start: number, end: number, step: number) {
 }
 
 const terminalTrips = {
-  outbound: [...[310, 360, 420], ...range(480, 1320, 30), 1380, 1440].map(
+  outbound: [...[310, 360, 420], ...range(480, 1140, 30), ...range(1200, 1380, 60)].map(
     (time): Trip => ({ time, service: "Čanj" }),
   ),
-  reverse: [...[360, 420, 480], ...range(540, 1380, 30), 1440, 1510].map(
+  reverse: [...[360, 420, 480], ...range(540, 1200, 30), ...range(1260, 1440, 60)].map(
     (time): Trip => ({ time, service: "Čanj" }),
   ),
   shortOutbound: range(540, 1260, 15).map((time): Trip => ({ time, service: "Sutomore" })),
@@ -382,7 +382,7 @@ export default function Home() {
         </div>
       </section>
 
-      <footer><strong>Autobusi Bar</strong><span>Nezvanični red vožnje · ažurirano 5. avgusta 2026.</span><a href="https://wikiroutes.info/en/bar?routes=53424" target="_blank" rel="noreferrer">Izvor trase ↗</a></footer>
+      <footer><strong>Autobusi Bar</strong><span>Nezvanični red vožnje · Čanj: fotografija reda vožnje Mediteran Express, 12. decembar 2026. · Sezona i dani važenja nijesu navedeni. · Dodatni polasci za Sutomore: raniji, nepotvrđeni podaci (5. avgust 2026).</span><a href="https://wikiroutes.info/en/bar?routes=53424" target="_blank" rel="noreferrer">Izvor trase ↗</a></footer>
     </main>
   );
 }
