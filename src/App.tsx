@@ -84,7 +84,7 @@ const terminalTrips = {
   outbound: [310, ...range(360, 1320, 60)].map(
     (time): Trip => ({ time, service: "Čanj" }),
   ),
-  reverse: [...range(390, 1350, 60), 1380].map(
+  reverse: range(360, 1380, 60).map(
     (time): Trip => ({ time, service: "Čanj" }),
   ),
   // Additional Sutomore services are not confirmed for winter.
@@ -132,8 +132,6 @@ function nextTrips(trips: Trip[], currentMinutes: number) {
 }
 
 function scheduleBlock(stop: Stop, direction: Direction, currentMinutes: number) {
-  const stopIndex = stops.findIndex((item) => item.name === stop.name);
-  const sutomoreIndex = stops.findIndex((item) => item.name === "Sutomore");
   const destination = direction === "reverse" ? "Stari Bar" : "Čanj";
   const trips = getTrips(stop, direction);
   const timeline = trips.flatMap((trip) => [{ ...trip, time:trip.time - 1440 }, trip, { ...trip, time:trip.time + 1440 }]).sort((a,b)=>a.time-b.time);
@@ -385,7 +383,7 @@ export default function Home() {
         </div>
       </section>
 
-      <footer><strong>Autobusi Bar</strong><span>Orijentacioni zimski red vožnje · prema lokalnim opažanjima, decembar 2026. · Iz Starog Bara na puni sat do 22:00, iz Čanja na pola sata do 22:30, posljednji polazak u 23:00. · Jutarnji polasci i dani važenja nijesu potvrđeni. Dodatni polasci za Sutomore nijesu potvrđeni za zimu i nijesu prikazani.</span><a href="https://wikiroutes.info/en/bar?routes=53424" target="_blank" rel="noreferrer">Izvor trase ↗</a></footer>
+      <footer><strong>Autobusi Bar</strong><span>Orijentacioni zimski red vožnje · prema lokalnim opažanjima, decembar 2026. · Polasci u oba smjera na puni sat. Pretpostavljeni posljednji polasci: iz Starog Bara u 22:00, iz Čanja u 23:00. · Prvi i posljednji polasci, kao i dani važenja, nijesu potvrđeni. Dodatni polasci za Sutomore nijesu potvrđeni za zimu i nijesu prikazani.</span><a href="https://wikiroutes.info/en/bar?routes=53424" target="_blank" rel="noreferrer">Izvor trase ↗</a></footer>
     </main>
   );
 }
