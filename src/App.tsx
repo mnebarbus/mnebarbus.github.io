@@ -75,15 +75,21 @@ function range(start: number, end: number, step: number) {
   return result;
 }
 
+// Timetable photographed on 12 December 2026; season not specified.
+// Retained for reference, not used for winter departure predictions:
+// Stari Bar: 05:10, 06:00, 07:00, every 30 min 08:00–19:00, hourly 20:00–23:00.
+// Čanj: 06:00, 07:00, 08:00, every 30 min 09:00–20:00, hourly 21:00–00:00.
+// Winter timetable based on local observations; early departures are provisional.
 const terminalTrips = {
-  outbound: [...[310, 360, 420], ...range(480, 1140, 30), ...range(1200, 1380, 60)].map(
+  outbound: [310, ...range(360, 1320, 60)].map(
     (time): Trip => ({ time, service: "Čanj" }),
   ),
-  reverse: [...[360, 420, 480], ...range(540, 1200, 30), ...range(1260, 1440, 60)].map(
+  reverse: [...range(390, 1350, 60), 1380].map(
     (time): Trip => ({ time, service: "Čanj" }),
   ),
-  shortOutbound: range(540, 1260, 15).map((time): Trip => ({ time, service: "Sutomore" })),
-  shortReverse: range(570, 1290, 15).map((time): Trip => ({ time, service: "Sutomore" })),
+  // Additional Sutomore services are not confirmed for winter.
+  shortOutbound: [] as Trip[],
+  shortReverse: [] as Trip[],
 };
 
 function clock(total: number) {
@@ -128,7 +134,7 @@ function nextTrips(trips: Trip[], currentMinutes: number) {
 function scheduleBlock(stop: Stop, direction: Direction, currentMinutes: number) {
   const stopIndex = stops.findIndex((item) => item.name === stop.name);
   const sutomoreIndex = stops.findIndex((item) => item.name === "Sutomore");
-  const destination = direction === "reverse" ? "Stari Bar" : stopIndex < sutomoreIndex ? "Sutomore / Čanj" : "Čanj";
+  const destination = direction === "reverse" ? "Stari Bar" : "Čanj";
   const trips = getTrips(stop, direction);
   const timeline = trips.flatMap((trip) => [{ ...trip, time:trip.time - 1440 }, trip, { ...trip, time:trip.time + 1440 }]).sort((a,b)=>a.time-b.time);
   const previous = [...timeline].reverse().find((trip) => trip.time < currentMinutes);
@@ -140,10 +146,8 @@ function scheduleBlock(stop: Stop, direction: Direction, currentMinutes: number)
 function stopPopup(stop: Stop, directions: Direction[], stopId:number) {
   const date = new Date();
   const currentMinutes = date.getHours() * 60 + date.getMinutes();
-  const stopIndex = stops.findIndex((item)=>item.name===stop.name);
-  const sutomoreIndex = stops.findIndex((item)=>item.name==="Sutomore");
   const full = directions.map((direction) => {
-    const destination = direction === "reverse" ? "Stari Bar" : stopIndex < sutomoreIndex ? "Sutomore / Čanj" : "Čanj";
+    const destination = direction === "reverse" ? "Stari Bar" : "Čanj";
     return `<h5>${destination}</h5><div class="popupAllTimes">${getTrips(stop,direction).map((trip)=>`<span>${clock(trip.time)}</span>`).join("")}</div>`;
   }).join("");
   return `<div class="stopPopup"><header><strong>${stop.name} <span class="stopId">#${stopId}</span></strong><small>Najbliži polasci</small></header>${directions.map((direction)=>scheduleBlock(stop,direction,currentMinutes)).join("")}<details><summary>Prikaži sve</summary>${full}</details></div>`;
@@ -312,8 +316,7 @@ export default function Home() {
 
   const options = useMemo(() => {
     const result: { direction: Direction; destination: string; label: string; trips: Trip[] }[] = [];
-    const sutomoreIndex = stops.findIndex((item) => item.name === "Sutomore");
-    if (stopIndex < stops.length - 1 && stop.outbound !== false) result.push({ direction: "outbound", destination: stopIndex < sutomoreIndex ? "Sutomore / Čanj" : "Čanj", label: "ka sjeveru", trips: getTrips(stop, "outbound") });
+    if (stopIndex < stops.length - 1 && stop.outbound !== false) result.push({ direction: "outbound", destination: "Čanj", label: "ka sjeveru", trips: getTrips(stop, "outbound") });
     if (stopIndex > 0 && stop.reverse !== false) result.push({ direction: "reverse", destination: "Stari Bar", label: "ka jugu", trips: getTrips(stop, "reverse") });
     return result;
   }, [stop, stopIndex]);
@@ -382,7 +385,7 @@ export default function Home() {
         </div>
       </section>
 
-      <footer><strong>Autobusi Bar</strong><span>Nezvanični red vožnje · Čanj: fotografija reda vožnje Mediteran Express, 12. decembar 2026. · Sezona i dani važenja nijesu navedeni. · Dodatni polasci za Sutomore: raniji, nepotvrđeni podaci (5. avgust 2026).</span><a href="https://wikiroutes.info/en/bar?routes=53424" target="_blank" rel="noreferrer">Izvor trase ↗</a></footer>
+      <footer><strong>Autobusi Bar</strong><span>Orijentacioni zimski red vožnje · prema lokalnim opažanjima, decembar 2026. · Iz Starog Bara na puni sat do 22:00, iz Čanja na pola sata do 22:30, posljednji polazak u 23:00. · Jutarnji polasci i dani važenja nijesu potvrđeni. Dodatni polasci za Sutomore nijesu potvrđeni za zimu i nijesu prikazani.</span><a href="https://wikiroutes.info/en/bar?routes=53424" target="_blank" rel="noreferrer">Izvor trase ↗</a></footer>
     </main>
   );
 }
